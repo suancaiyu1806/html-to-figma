@@ -3,7 +3,7 @@ import './App.css'
 // import { ExampleCalculator } from './ExampleComponents/ExampleCalculator'
 // import { ExampleLoginScreen } from './ExampleComponents/ExampleLoginScreen'
 // import { ExampleMoneyDashboard } from './ExampleComponents/ExampleMoneyDashboard'
-// import { ExampleAuthenticationPage } from './ExampleComponents/ExampleAuthenticationPage'
+import { ExampleAuthenticationPage } from './ExampleComponents/ExampleAuthenticationPage'
 // import { ExampleRadioButtons } from './ExampleComponents/ExampleRadioButtons'
 import { ExampleTodoList } from './ExampleComponents/ExampleTodoList'
 // import { ExampleTerminal } from './ExampleComponents/ExampleTerminal'
@@ -15,6 +15,8 @@ import { ExampleTodoList } from './ExampleComponents/ExampleTodoList'
 import { ExampleTextArea } from './ExampleComponents/ExampleTextArea'
 import { htmlToFigma } from './htmlToFigma/htmlToFigma'
 import { figmaToClipboard } from './figmaToClipboard/figmaToClipboard'
+import { clipboardToHtml } from './clipboardToHtml/clipboardToHtml'
+import { ClipboardToHtmlTest } from './clipboardToHtml/testBrowser'
 
 function App() {
   const handleOnClick = async () => {
@@ -45,7 +47,7 @@ function App() {
           {/* <ExampleLoginScreen /> */}
           {/* <ExampleArtistsProfile /> */}
           {/* <ExampleCalculator /> */}
-          {/* <ExampleAuthenticationPage /> */}
+          <ExampleAuthenticationPage />
           {/* <ExampleRadioButtons /> */}
           {/* <ExampleTodoList /> */}
           {/* <ExampleTerminal /> */}
@@ -55,10 +57,18 @@ function App() {
           {/* <ExampleGradientTwo /> */}
           {/* <ExampleSlackImport /> */}
           {/* <TemporaryExample /> */}
-          <ExampleTextArea />
+          {/* <ExampleTextArea /> */}
         </div>
       </div>
-      <button onClick={handleOnClick}>Make it happen</button>
+      <div style={{ padding: '20px' }}>
+        <button onClick={handleOnClick} style={{ marginRight: '10px' }}>
+          HTML to Figma (复制到剪切板)
+        </button>
+      </div>
+      
+      <div style={{ borderTop: '2px solid #ccc', marginTop: '20px', paddingTop: '20px' }}>
+        <ClipboardToHtmlTest />
+      </div>
     </div>
   )
 }

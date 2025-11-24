@@ -16,6 +16,7 @@ export function htmlToFigma(
 ) {
   const output = handleChildNode(rootElement, undefined, styleSheetOverrides)
 
+  console.log(output)
   // console.log('flattening....')
   // flattenInlineTextNodes(output)
   // console.log('finished flattening')

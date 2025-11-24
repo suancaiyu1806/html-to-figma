@@ -1,0 +1,21 @@
+/**
+ * 将 Figma RGBA 颜色转换为 CSS rgba 字符串
+ */
+export function convertFigmaRgbaToCss(color: {
+  r?: number
+  g?: number
+  b?: number
+  a?: number
+}): string {
+  const r = Math.round((color.r || 0) * 255)
+  const g = Math.round((color.g || 0) * 255)
+  const b = Math.round((color.b || 0) * 255)
+  const a = color.a !== undefined ? color.a : 1
+  
+  if (a < 1) {
+    return `rgba(${r}, ${g}, ${b}, ${a})`
+  } else {
+    return `rgb(${r}, ${g}, ${b})`
+  }
+}
+

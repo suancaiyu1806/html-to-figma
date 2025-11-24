@@ -49,6 +49,11 @@ export function generateNodeChanges(data) {
     }
     localIdCounter += 1
 
+    if (!node?.type) {
+      // debugger;
+      return
+    }
+
     if (node.type === 'FRAME') {
       const backgroundFill = node.backgroundFill
       if (
@@ -58,6 +63,12 @@ export function generateNodeChanges(data) {
       ) {
         backgroundFill.color.a = 1
       }
+
+      // 提供默认值以防止属性缺失
+      const x = node.x ?? 0
+      const y = node.y ?? 0
+      const width = node.width ?? 100
+      const height = node.height ?? 100
 
       nodeChanges.push({
         guid: currentGuid,
@@ -69,16 +80,16 @@ export function generateNodeChanges(data) {
         name: node.name,
         visible: true,
         opacity: 1,
-        size: { x: node.width, y: node.height },
-        transform: { m00: 1, m01: 0, m02: node.x, m10: 0, m11: 1, m12: node.y },
-        bottomLeftRadius: node.bottomLeftRadius,
-        bottomRightRadius: node.bottomRightRadius,
-        topLeftRadius: node.topLeftRadius,
-        topRightRadius: node.topRightRadius,
-        paddingTop: node.padding.top,
-        paddingRight: node.padding.right,
-        paddingBottom: node.padding.bottom,
-        paddingLeft: node.padding.left,
+        size: { x: width, y: height },
+        transform: { m00: 1, m01: 0, m02: x, m10: 0, m11: 1, m12: y },
+        bottomLeftRadius: node.bottomLeftRadius ?? 0,
+        bottomRightRadius: node.bottomRightRadius ?? 0,
+        topLeftRadius: node.topLeftRadius ?? 0,
+        topRightRadius: node.topRightRadius ?? 0,
+        paddingTop: node.padding?.top,
+        paddingRight: node.padding?.right,
+        paddingBottom: node.padding?.bottom,
+        paddingLeft: node.padding?.left,
         ...(backgroundFill && { fillPaints: [node.backgroundFill] }),
       })
 
@@ -96,6 +107,12 @@ export function generateNodeChanges(data) {
       ) {
         backgroundFill.color.a = 1
       }
+
+      // 提供默认值以防止属性缺失
+      const x = node.x ?? 0
+      const y = node.y ?? 0
+      const width = node.width ?? 100
+      const height = node.height ?? 20
 
       nodeChanges.push({
         guid: currentGuid,
@@ -127,8 +144,8 @@ export function generateNodeChanges(data) {
             },
           ],
         },
-        size: { x: node.width, y: node.height },
-        transform: { m00: 1, m01: 0, m02: node.x, m10: 0, m11: 1, m12: node.y },
+        size: { x: width, y: height },
+        transform: { m00: 1, m01: 0, m02: x, m10: 0, m11: 1, m12: y },
         visible: true,
         ...(backgroundFill && { fillPaints: [backgroundFill] }),
       })

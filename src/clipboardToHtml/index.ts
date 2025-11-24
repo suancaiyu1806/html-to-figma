@@ -1,0 +1,2 @@
+export { clipboardToHtml } from './clipboardToHtml'
+
