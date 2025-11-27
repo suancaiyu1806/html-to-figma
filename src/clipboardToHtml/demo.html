@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Figma Clipboard to HTML Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .description {
+      color: #666;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .section {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .section h2 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #0066ff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #0052cc;
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .preview {
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 20px;
+      min-height: 200px;
+      background: #fafafa;
+      margin-bottom: 15px;
+    }
+
+    .code-block {
+      background: #f4f4f4;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 15px;
+      overflow-x: auto;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .status {
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+    }
+
+    .status.success {
+      background: #e6f7e6;
+      color: #2d662d;
+      border: 1px solid #b3e6b3;
+    }
+
+    .status.error {
+      background: #ffe6e6;
+      color: #cc0000;
+      border: 1px solid #ffb3b3;
+    }
+
+    .status.info {
+      background: #e6f2ff;
+      color: #004080;
+      border: 1px solid #b3d9ff;
+    }
+
+    .instructions {
+      background: #fff9e6;
+      border: 1px solid #ffe680;
+      border-radius: 4px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .instructions h3 {
+      color: #996600;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .instructions ol {
+      margin-left: 20px;
+      color: #666;
+    }
+
+    .instructions li {
+      margin-bottom: 5px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      background: transparent;
+      color: #666;
+      border: none;
+      border-radius: 4px 4px 0 0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: white;
+      color: #0066ff;
+      border-bottom: 2px solid #0066ff;
+      margin-bottom: -2px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 Figma Clipboard to HTML 演示</h1>
+    <p class="description">
+      这个工具可以将 Figma 剪切板中的数据转换为可在浏览器中渲染的 HTML。
+      它是 htmlToFigma 和 figmaToClipboard 的逆向流程。
+    </p>
+
+    <!-- 使用说明 -->
+    <div class="instructions">
+      <h3>📋 使用说明</h3>
+      <ol>
+        <li>在 Figma 中选择并复制一个元素（Cmd/Ctrl + C）</li>
+        <li>回到这个页面，点击"从剪切板读取并转换"按钮</li>
+        <li>授权浏览器读取剪切板（如果需要）</li>
+        <li>查看生成的 HTML 预览和代码</li>
+      </ol>
+    </div>
+
+    <!-- 转换区域 -->
+    <div class="section">
+      <h2>转换工具</h2>
+      
+      <div class="button-group">
+        <button id="readFromClipboard">从剪切板读取并转换</button>
+        <button id="loadExample">加载示例数据</button>
+        <button id="clearPreview">清空预览</button>
+      </div>
+
+      <div id="status"></div>
+
+      <!-- 标签页 -->
+      <div class="tabs">
+        <button class="tab active" data-tab="preview">预览</button>
+        <button class="tab" data-tab="html">HTML 代码</button>
+        <button class="tab" data-tab="structure">中间结构</button>
+        <button class="tab" data-tab="raw">原始数据</button>
+      </div>
+
+      <!-- 预览内容 -->
+      <div class="tab-content active" data-content="preview">
+        <h3 style="margin-bottom: 10px; color: #666;">渲染预览</h3>
+        <div class="preview" id="preview">
+          <p style="color: #999; text-align: center; padding: 60px 0;">
+            等待转换...
+          </p>
+        </div>
+      </div>
+
+      <!-- HTML 代码 -->
+      <div class="tab-content" data-content="html">
+        <h3 style="margin-bottom: 10px; color: #666;">生成的 HTML</h3>
+        <pre class="code-block" id="htmlCode">等待转换...</pre>
+      </div>
+
+      <!-- 中间结构 -->
+      <div class="tab-content" data-content="structure">
+        <h3 style="margin-bottom: 10px; color: #666;">中间结构 (JSON)</h3>
+        <pre class="code-block" id="structureCode">等待转换...</pre>
+      </div>
+
+      <!-- 原始数据 -->
+      <div class="tab-content" data-content="raw">
+        <h3 style="margin-bottom: 10px; color: #666;">原始 Figma 数据</h3>
+        <pre class="code-block" id="rawData">等待转换...</pre>
+      </div>
+    </div>
+
+    <!-- 功能说明 -->
+    <div class="section">
+      <h2>支持的功能</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+        <div>
+          <h4 style="color: #0066ff; margin-bottom: 8px;">FRAME 节点</h4>
+          <ul style="color: #666; font-size: 14px; line-height: 1.8;">
+            <li>✅ 尺寸和位置</li>
+            <li>✅ 背景色</li>
+            <li>✅ 圆角</li>
+            <li>✅ 内边距</li>
+            <li>✅ 描边</li>
+            <li>✅ 阴影</li>
+            <li>✅ 布局模式</li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color: #0066ff; margin-bottom: 8px;">TEXT 节点</h4>
+          <ul style="color: #666; font-size: 14px; line-height: 1.8;">
+            <li>✅ 文本内容</li>
+            <li>✅ 字体大小</li>
+            <li>✅ 文本颜色</li>
+            <li>✅ 字体家族</li>
+            <li>✅ 字体粗细</li>
+            <li>✅ 行高</li>
+            <li>✅ 文本对齐</li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color: #0066ff; margin-bottom: 8px;">SVG 节点</h4>
+          <ul style="color: #666; font-size: 14px; line-height: 1.8;">
+            <li>✅ SVG 内容</li>
+            <li>✅ 描边样式</li>
+            <li>✅ 描边粗细</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // 注意：这里需要实际的模块导入
+    // import { readClipboardAndConvertToHtml, clipboardToHtml } from './clipboardToHtml'
+
+    // 模拟函数（实际使用时需要替换为真实导入）
+    async function readClipboardAndConvertToHtml() {
+      throw new Error('请在实际项目中使用真实的导入')
+    }
+
+    // 状态显示
+    function showStatus(message, type = 'info') {
+      const statusDiv = document.getElementById('status')
+      statusDiv.className = `status ${type}`
+      statusDiv.textContent = message
+      statusDiv.style.display = 'block'
+    }
+
+    function hideStatus() {
+      const statusDiv = document.getElementById('status')
+      statusDiv.style.display = 'none'
+    }
+
+    // 标签页切换
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const tabName = tab.dataset.tab
+        
+        // 更新标签状态
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+        tab.classList.add('active')
+        
+        // 更新内容显示
+        document.querySelectorAll('.tab-content').forEach(content => {
+          content.classList.remove('active')
+        })
+        document.querySelector(`[data-content="${tabName}"]`).classList.add('active')
+      })
+    })
+
+    // 从剪切板读取
+    document.getElementById('readFromClipboard').addEventListener('click', async () => {
+      try {
+        showStatus('正在读取剪切板...', 'info')
+        
+        // 实际使用时取消注释
+        // const html = await readClipboardAndConvertToHtml()
+        
+        showStatus('由于这是演示页面，请在实际项目中使用此功能', 'error')
+        
+      } catch (error) {
+        showStatus(`错误: ${error.message}`, 'error')
+      }
+    })
+
+    // 加载示例
+    document.getElementById('loadExample').addEventListener('click', async () => {
+      try {
+        showStatus('正在加载示例...', 'info')
+        
+        // 示例 HTML
+        const exampleHTML = `<div style="width: 300px; height: 200px; background-color: rgba(242, 244, 247, 1); border-radius: 12px 12px 12px 12px; padding: 24px 24px 24px 24px">
+  <span style="font-size: 24px; color: rgba(0, 0, 0, 1); font-family: Inter; font-weight: 700">Hello from Figma!</span>
+</div>`
+        
+        // 更新预览
+        document.getElementById('preview').innerHTML = exampleHTML
+        document.getElementById('htmlCode').textContent = exampleHTML
+        document.getElementById('structureCode').textContent = JSON.stringify({
+          type: 'FRAME',
+          name: 'Container',
+          width: 300,
+          height: 200,
+          backgroundFill: { color: { r: 0.95, g: 0.96, b: 0.97, a: 1 } },
+          topLeftRadius: 12,
+          topRightRadius: 12,
+          bottomLeftRadius: 12,
+          bottomRightRadius: 12,
+          padding: { top: 24, right: 24, bottom: 24, left: 24 },
+          children: [{
+            type: 'TEXT',
+            characters: 'Hello from Figma!',
+            fontSize: 24,
+            color: { color: { r: 0, g: 0, b: 0, a: 1 } },
+            fontFamily: 'Inter',
+            fontWeight: 'Bold'
+          }]
+        }, null, 2)
+        document.getElementById('rawData').textContent = '示例数据（实际数据会包含完整的 Figma 剪切板格式）'
+        
+        showStatus('示例加载成功！', 'success')
+        
+      } catch (error) {
+        showStatus(`错误: ${error.message}`, 'error')
+      }
+    })
+
+    // 清空预览
+    document.getElementById('clearPreview').addEventListener('click', () => {
+      document.getElementById('preview').innerHTML = '<p style="color: #999; text-align: center; padding: 60px 0;">等待转换...</p>'
+      document.getElementById('htmlCode').textContent = '等待转换...'
+      document.getElementById('structureCode').textContent = '等待转换...'
+      document.getElementById('rawData').textContent = '等待转换...'
+      hideStatus()
+    })
+
+    // 初始化
+    hideStatus()
+  </script>
+</body>
+</html>
+
+
+

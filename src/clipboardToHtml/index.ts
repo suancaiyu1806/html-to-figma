@@ -1,2 +1,4 @@
-export { clipboardToHtml } from './clipboardToHtml'
+export { clipboardToHtml, readClipboardAndConvertToHtml } from './clipboardToHtml'
+
+
 

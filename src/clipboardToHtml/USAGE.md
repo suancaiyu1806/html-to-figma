@@ -1,90 +1,118 @@
-# clipboardToHtml 使用说明
+# 使用说明
 
-## 快速开始
+## 在 App.tsx 中测试 clipboardToHtml 功能
 
-### 方法 1: 在浏览器中使用测试组件
+已经在 `src/App.tsx` 中添加了测试入口，可以使用 `src/clipboardToHtml/data/clip_01.txt` 中的 Figma 剪切板数据进行测试。
 
-1. 启动开发服务器：
-```bash
-npm run dev
-# 或
-yarn dev
+### 使用步骤
+
+1. **启动开发服务器**
+   ```bash
+   npm run dev
+   # 或
+   pnpm dev
+   ```
+
+2. **在浏览器中打开应用**
+   - 访问 `http://localhost:5173` (或你的开发服务器地址)
+
+3. **点击测试按钮**
+   - 点击 "Figma 剪切板 → HTML (测试)" 按钮
+   - 系统会自动读取 `clip_01.txt` 文件中的 Figma 剪切板数据
+   - 转换完成后会显示：
+     - **转换结果预览**: 渲染后的 HTML 效果
+     - **生成的 HTML 代码**: 可以复制使用的 HTML 代码
+
+4. **查看结果**
+   - 转换成功后，页面会显示两个区域：
+     - 蓝色边框的预览区：显示实际渲染效果
+     - 代码区：显示生成的 HTML 源代码
+
+5. **清空结果**
+   - 点击 "清空结果" 按钮可以清除显示的内容
+
+### 功能说明
+
+#### 按钮功能
+
+1. **HTML → Figma 剪切板**
+   - 原有功能，将页面中的 HTML 转换为 Figma 剪切板格式
+   - 会复制到系统剪切板，可以直接粘贴到 Figma
+
+2. **Figma 剪切板 → HTML (测试)**
+   - 新增功能，读取测试文件并转换为 HTML
+   - 使用 `src/clipboardToHtml/data/clip_01.txt` 作为测试数据
+   - 显示转换结果和 HTML 代码
+
+3. **清空结果**
+   - 清除转换结果显示
+
+#### 错误处理
+
+如果转换失败，会显示红色的错误提示框，包含错误信息。
+
+常见错误：
+- 文件读取失败：检查 `clip_01.txt` 文件是否存在
+- 数据格式错误：确保文件包含有效的 Figma 剪切板数据
+- 解析失败：可能是数据损坏或格式不正确
+
+### 测试数据
+
+测试文件位置：`src/clipboardToHtml/data/clip_01.txt`
+
+这个文件包含了从 Figma 复制的真实剪切板数据，格式如下：
+
+```html
+<meta charset='utf-8'>
+<span data-metadata="<!--(figmeta)BASE64_META(/figmeta)-->"></span>
+<span data-buffer="<!--(figma)BASE64_DATA(/figma)-->"></span>
 ```
 
-2. 打开浏览器，访问应用页面
+### 代码示例
 
-3. 在页面底部找到 "Clipboard to HTML 测试" 区域
-
-4. 点击按钮：
-   - **"从文件测试"** - 使用 `clip_01.txt` 文件进行测试
-   - **"从剪切板测试"** - 从浏览器剪切板读取 Figma 数据并转换
-
-### 方法 2: 在浏览器控制台中直接运行
-
-1. 打开浏览器开发者工具（F12）
-
-2. 在控制台中运行：
-
-```javascript
-// 从文件测试
-import('./src/clipboardToHtml/runTest').then(m => m.testWithFile())
-
-// 或从剪切板测试
-import('./src/clipboardToHtml/runTest').then(m => m.testFromClipboard())
-```
-
-3. 转换结果会在页面中显示预览
-
-### 方法 3: 在代码中使用
+如果你想在其他地方使用这个功能：
 
 ```typescript
 import { clipboardToHtml } from './clipboardToHtml/clipboardToHtml'
 
-// 从剪切板读取 HTML
-const clipboardItems = await navigator.clipboard.read()
-for (const item of clipboardItems) {
-  if (item.types.includes('text/html')) {
-    const blob = await item.getType('text/html')
-    const clipboardHtml = await blob.text()
-    
-    // 转换为 HTML
-    const html = await clipboardToHtml(clipboardHtml)
-    
-    // 使用生成的 HTML
-    document.body.innerHTML = html
-    break
-  }
+// 从文件读取
+async function convertFromFile() {
+  const response = await fetch('/src/clipboardToHtml/data/clip_01.txt')
+  const clipboardData = await response.text()
+  const html = await clipboardToHtml(clipboardData)
+  console.log(html)
+}
+
+// 从剪切板读取
+import { readClipboardAndConvertToHtml } from './clipboardToHtml/clipboardToHtml'
+
+async function convertFromClipboard() {
+  const html = await readClipboardAndConvertToHtml()
+  console.log(html)
 }
 ```
 
-## 测试数据文件
+### 注意事项
 
-测试数据文件位于：`src/clipboardToHtml/data/clip_01.txt`
+1. **文件路径**：确保测试文件路径正确，开发服务器需要能访问到该文件
 
-如果文件无法通过 HTTP 访问，可以：
+2. **浏览器兼容性**：
+   - 从剪切板读取需要现代浏览器支持 Clipboard API
+   - 需要用户授权剪切板访问权限
 
-1. 将文件复制到 `public` 目录
-2. 或者直接在代码中导入文件内容
-3. 或者使用"从剪切板测试"功能
+3. **数据格式**：
+   - 测试文件必须是有效的 Figma 剪切板格式
+   - 数据是 Base64 编码的二进制数据
 
-## 注意事项
+4. **性能**：
+   - 大型设计可能需要较长的转换时间
+   - 转换过程中会显示"转换中..."状态
 
-1. **浏览器权限**：从剪切板读取需要用户授权，浏览器可能会弹出权限请求
+### 下一步
 
-2. **文件路径**：如果"从文件测试"失败，请检查文件路径是否正确
+- 尝试从 Figma 复制不同的元素，替换 `clip_01.txt` 的内容
+- 查看控制台输出，了解转换过程的详细信息
+- 根据需要调整生成的 HTML 样式
 
-3. **错误处理**：如果转换失败，错误信息会显示在页面上，同时也会输出到浏览器控制台
 
-4. **预览**：生成的 HTML 会在页面中显示预览，可以检查转换结果
-
-## 常见问题
-
-### Q: "无法读取测试数据文件"错误
-A: 确保 `clip_01.txt` 文件存在，或者使用"从剪切板测试"功能
-
-### Q: "剪切板中没有 HTML 格式的数据"错误
-A: 确保你已经从 Figma 复制了内容到剪切板
-
-### Q: 转换后的 HTML 样式不正确
-A: 这是正常的，因为 Figma 的布局系统与 HTML/CSS 不完全对应。转换结果是一个近似值。
 
